@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        form {
+            text-align: center; /* 폼 안의 인라인 요소들을 가운데 정렬합니다. */
+            padding: 20px; /* 보기 좋게 약간의 여백을 줘봤어요 */
+            border: 1px solid #ccc; /* 폼 영역을 보여주기 위한 선 */
+            width: 300px; /* 폼 너비를 제한해서 중앙 정렬 효과를 더 잘 보이게 해요 */
+            margin: 20px auto; /* 폼 자체를 페이지 가운데로 정렬 (블록 요소일 때) */
+        }
+        table {
+            margin: 0 auto 15px auto; /* 테이블도 가운데 정렬하고, 아래에 여백을 줘서 버튼과 분리 */
+        }
+        input[type="submit"] {
+            padding: 8px 20px; /* 버튼 크기를 좀 키워줘요 */
+            background-color: #4CAF50; /* 버튼 색상 */
+            color: white; /* 글자 색상 */
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>회원가입</h1>
+    <form action="/db/register" method="post">
+        <table>
+            <tr>
+                <td>ID </td>
+                <td><input type="text" name="id"></td>
+            </tr>
+            <tr>
+                <td>PW </td>
+                <td><input type="password" name="pw"></td>
+            </tr>
+            <tr>
+                <td>NICK </td>
+                <td><input type="text" name="nick"></td>
+            </tr>
+        </table>
+        <input type="submit" value="회원가입">
+    </form>
+</body>
+</html>

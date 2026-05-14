@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>회원탈퇴</h1>
+    ID : <input type="text" id="id"> <br>
+    PW : <input type="password" id="pw"> <br>
+    <button id="deleteBtn">회원 탈퇴</button>
+
+    <script>
+        const deleteBtn = document.getElementById('deleteBtn');
+        deleteBtn.addEventListener('click',()=>{
+            const id = document.getElementById('id').value;
+            const pw = document.getElementById('pw').value;
+
+            const data = {id:id, pw:pw };
+            const url = 'http://localhost:3000/api/members';
+            fetch(url, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then((res)=>res.json())
+            .then((data)=>{
+                console.log(data);                
+                alert(data.message);
+                if(data.success){
+                    window.location.href = '/';
+                }
+            })
+            .catch((e)=>{
+                console.log(e);                
+            })            
+        });
+    </script> 
+</body>
+</html>

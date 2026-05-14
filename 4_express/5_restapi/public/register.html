@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>    
+</head>
+<body>
+    <h1>회원가입</h1>
+    ID : <input type="text" id="id"> <br>
+    PW : <input type="password" id="pw"> <br>
+    NICK : <input type="text" id="nick"> <br>
+    <button id="registerBtn">회원가입</button>
+
+    <script>
+        const registerBtn = document.getElementById('registerBtn');
+        registerBtn.addEventListener('click',()=>{
+            const id = document.getElementById('id').value;
+            const pw = document.getElementById('pw').value;
+            const nick = document.getElementById('nick').value;
+
+            const data = {id:id, pw:pw, nick:nick};
+            const url = 'http://localhost:3000/api/members';
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then((res)=>res.json())
+            .then((data)=>{
+                console.log(data);                
+                alert(data.message);
+                if(data.success){
+                    // 회원 가입 성공
+                    window.location.href = '/';
+                }
+            })
+            .catch((e)=>{
+                console.log(e);                
+            })            
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>AI 이미지 분석 클라이언트</title>
+</head>
+
+<body>
+  <h1>✨ AI 이미지 분석</h1>
+
+  <!-- 로그인 / 회원가입 섹션 -->
+  <section id="authSection">
+    <h2>회원 로그인</h2>
+    <input type="text" id="id" placeholder="아이디">
+    <input type="password" id="pw" placeholder="비밀번호">
+    <button id="loginBtn">로그인</button>
+    <hr style="margin:20px 0; border: none; border-top: 1px solid #333;">
+    <h3>회원가입</h3>
+    <input type="text" id="regId" placeholder="아이디">
+    <input type="password" id="regPw" placeholder="비밀번호">
+    <input type="text" id="regNick" placeholder="닉네임">
+    <button id="registerBtn">회원가입</button>
+  </section>
+
+  <!-- 업로드 섹션 -->
+  <section id="uploadSection" style="display:none;">
+    <h2>이미지 업로드</h2>
+    <!-- multiple 속성을 추가할 경우, 여러개 파일을 선택할 수 있다. -->
+    <input type="file" id="fileInput" accept="image/*">
+    <select id="modeSelect">
+      <option value="image">결과 이미지 보기</option>
+      <option value="json">JSON 보기</option>
+    </select>
+    <button id="sendBtn">서버로 전송</button>
+    <div id="result"></div>
+    <img id="preview" />
+    <button id="logoutBtn">로그아웃</button>
+  </section>
+
+  <script>
+    // Node.js 서버 주소 (같은 서버에서 실행될 경우 비워도 된다)
+    const API_BASE = "";
+
+    const authSection = document.getElementById("authSection");
+    const uploadSection = document.getElementById("uploadSection");
+
+    // user 정보가 이미 있다면 업로드 화면으로 전환(로그인이 된 상태)
+    const user = localStorage.getItem("user");
+    if (user) showUpload();
+
+    function showUpload() {
+      authSection.style.display = "none";
+      uploadSection.style.display = "block";
+    }
+
+    // [회원가입]
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const id = document.getElementById("regId").value.trim();     // 아이디 입력값
+      const pw = document.getElementById("regPw").value.trim();     // 비밀번호 입력값
+      const nick = document.getElementById("regNick").value.trim(); // 닉네임 입력값
+
+      if (!id || !pw || !nick) return alert("모든 필드를 입력하세요.");
+
+      const res = await fetch(`${API_BASE}/api/members`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, pw, nick })
+      });
+
+      const data = await res.json();
+      alert(data.message || "회원가입 완료");
+      if (data.success) {
+        window.location.reload();
+      }
+    });
+
+    // [로그인]
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const id = document.getElementById("id").value.trim();     // 아이디 입력값
+      const pw = document.getElementById("pw").value.trim();     // 비밀번호 입력값
+
+      if (!id || !pw) return alert("아이디와 비밀번호를 입력하세요.");
+
+      const res = await fetch(`${API_BASE}/api/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, pw })
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        localStorage.setItem("user", JSON.stringify(data.user || { id }));
+        alert("로그인 성공");
+        showUpload();
+      } else {
+        alert(data.message || "로그인 실패");
+        window.location.reload();
+      }
+    });
+
+    // [FastAPI로 이미지 전송]
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      /* ======= FastAPI로 이미지 전송 실습 ======= */
+      // HTML의 <input type="file">은 기본적으로 여러개 파일을 선택 가능
+      // 선택된 파일들을 요소.files 안에 배열로 저장
+      // 한 개의 파일만 선택할 경우, files[0]으로 첫 번째 파일을 가져온다. 
+      const file = document.getElementById("fileInput").files[0];
+      console.log(file);
+      
+      // 사용자가 선택한 모드(JSON / IMAGE)를 구분
+      const mode = document.getElementById("modeSelect").value;
+
+      // 전송할 API 엔드포인트 설정
+      // JSON / IMAGE에 따라 요청하는 API주소를 다르게 지정
+      const endpoint = mode === "json" ? "/predict" : "/predict/image";
+
+      // 이미지 데이터 전송을 위한 FormData 객체 생성
+      // FormData는 파일 업로드나 multipart전송을 쉽게 할 수 있도록 도와준다.
+      // 파일을 전송할 때는 append()를 사용하여 "file"이라는 key에 파일을 추가
+      const formData = new FormData();
+      formData.append("file",file);
+
+      // 서버 전송
+      // fetch()를 사용하여 POST요청을 보낸다.
+      // Content-Type은 multipart/form-data
+      // 주의: FormData전송시에는 Content-Type은 작성하지 않아도 된다.
+      //      브라우저가 자동으로 생성해주기 때문
+      fetch(`${API_BASE}/ai${endpoint}`,{
+        method:"POST",
+        headers:{},
+        body: formData
+      }).then((res)=>{
+        if(mode === "json"){
+          return res.json().then(data => ({type:'json', data}));
+        }else{  
+          return res.blob().then(data=>({type: "blob", data}));
+        }        
+      }).then((data)=>{
+        if(data.type === 'json'){
+          // FastAPI가 JSON형태로 응답을 보낼 경우
+          document.getElementById("result").innerText = JSON.stringify(data.data, null, 2);
+          document.getElementById("preview").src = "";
+        }else{
+          // FastAPI가 이미지 파일로 응답을 보낸 경우
+          // blob은 이진 데이터(이미지, 오디오, 비디오 등) 다룰 때 사용
+          // URL.createObjectURL()는 Blob의 임시 URL을 생성 
+          const imgUrl = URL.createObjectURL(data.data);
+          document.getElementById("preview").src = imgUrl;
+          document.getElementById("result").innerText = '';
+        }
+      }).catch((err)=>{
+        console.log("요청 실패",err);        
+      })
+    });
+
+    // [로그아웃]
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("user");
+      alert("로그아웃 완료");
+      window.location.reload();
+    });
+  </script>
+</body>
+
+</html>
